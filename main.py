@@ -18,7 +18,7 @@ class AdivinarPalabras:
 
     def adivinar_letra(self):
 
-        print("Bienvenido al Juego. Tenes 10 intentos para adivinar letras.\n Luego de eso deberas adivinar la palabra secreta.")
+        print("Bienvenido al Juego. Tenes 5 intentos para adivinar letras.\n Luego de eso deberas adivinar la palabra secreta.")
         letras_correctas = [] #Lista donde se van a agregar las letras correctas.
         while self.intentos < 5:
 
@@ -27,12 +27,31 @@ class AdivinarPalabras:
                 intento_letra = input("Ingrese la letra: ").lower()
 
                 if intento_letra in self.palabra_random:
-                    letras_correctas.append(intento_letra) #Agregamos las letras que esten dentro de la palabra secreta.
-                    print(f"La letra {intento_letra} esta en la palabra secreta")
-                    print(f"PISTA: La palabra secreta tiene {len(self.palabra_random)} letras ")
-                    print(f"Letras adivinadas: {letras_correctas}")
+                    if intento_letra not in letras_correctas:
+                        letras_correctas.append(intento_letra)
+                        print(f"La letra '{intento_letra}' está en la palabra secreta.")
+                    else:
+                        print(f"Ya adivinaste la letra '{intento_letra}' antes.")
                 else:
-                    print(f"La letra {intento_letra} no esta en la palabra secreta")
+                    print(f"La letra '{intento_letra}' no está en la palabra secreta.")
+
+
+                progreso = ""
+                for letra in self.palabra_random:
+                    if letra in letras_correctas:
+                        progreso += letra + " "
+                    else:
+                        progreso += "_ "
+
+                print(f"Progreso: {progreso.strip()}")
+                print(f"Letras adivinadas: {letras_correctas}\n")
+
+                decision = input("¿Querés intentar adivinar la palabra completa? (s/n): ").lower()
+                if decision == "s":
+                    return self.adivinar_palabra()
+
+        print("Ya usaste tus 5 intentos de letras.")
+        return self.adivinar_palabra()
 
     def adivinar_palabra(self):
 
@@ -40,22 +59,29 @@ class AdivinarPalabras:
 
         if intento_palabra == self.palabra_random:
             print("GANASTE!!!")
-
+            return True
         else:
-            print("GAME OVER")
-
+            print(f"GAME OVER, la palabra secreta era: {self.palabra_random}")
+            return False
 
     def jugar(self):
 
         while True:
-            self.adivinar_letra()
-            self.adivinar_palabra()
+            self.intentos = 0
+            self.palabra_random = random.choice(AdivinarPalabras.lista)
+            resultado = self.adivinar_letra()
+
+            if resultado:
+                print("Muy bien! Ganaste")
+
+            else:
+                print("Game over")
+
             continuar = input("¿Queres jugar otra partida? s/n").lower()
             if continuar !="s":
                 print("Gracias por jugar!")
                 break
-            self.intentos = 0
-            self.palabra_random = random.choice(AdivinarPalabras.lista)
+
 
 
 juego = AdivinarPalabras()
